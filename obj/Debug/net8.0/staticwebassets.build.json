@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "en6PtJaSnd8A25QbID1UsSnj36Lt6gu42GpZ72CKELc=",
+  "Source": "RpiTracker.Api",
+  "BasePath": "_content/RpiTracker.Api",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}
