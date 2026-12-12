@@ -1,0 +1,89 @@
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <button type="button" class="hero-pill" aria-label="Back" (click)="back()">
+        <app-icon name="chevron-left" /><span class="label">Back</span>
+      </button>
+      <div class="hero-who">
+        <h1>{{ goal()?.title ?? 'Goal updates' }}</h1>
+        @if (goal()) {
+          <span class="role">{{ countLabel() }}</span>
+        }
+      </div>
+      @if (goal()) {
+        <button type="button" class="hero-pill" aria-label="Add update" (click)="openForm()">
+          <app-icon name="plus" /><span class="label">Add update</span>
+        </button>
+      }
+      <app-header-actions />
+    </div>
+  </div>
+  <div class="brand-rule"></div>
+</header>
+
+<main class="list-area">
+  @if (errorMessage(); as message) {
+    <section class="state">
+      <p class="error">{{ message }}</p>
+      <button type="button" class="btn btn-primary" (click)="load()">Try again</button>
+    </section>
+  } @else if (isBusy() && updates().length === 0) {
+    <section class="state"><div class="spinner"></div></section>
+  } @else if (goal() && updates().length === 0) {
+    <section class="state">
+      <span class="emoji">📝</span>
+      <h2>No updates yet</h2>
+      <p class="muted">Updates you add to this goal will show up here.</p>
+    </section>
+  } @else {
+    <ol class="timeline">
+      @for (update of updates(); track update.goalUpdateId; let first = $first) {
+        <li [class]="'entry tone-' + statusTone({ code: update.statusCode, name: update.statusName })" [class.latest]="first">
+          <div class="when">
+            <span class="date">{{ updateWhen(update.createdAt) }}</span>
+            <span class="by">by {{ update.updatedByName }}</span>
+          </div>
+
+          <div class="status-row">
+            <span class="status-chip">{{ update.statusName }}</span>
+            @if (update.percentComplete !== null) {
+              <span class="percent">{{ percentLabel(update.percentComplete) }}</span>
+            }
+          </div>
+
+          @if (update.percentComplete !== null) {
+            <div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"
+                 [attr.aria-valuenow]="update.percentComplete">
+              <span [style.width.%]="update.percentComplete"></span>
+            </div>
+          }
+
+          @if (update.progress) {
+            <div class="note">
+              <span class="label">Progress</span>
+              <p>{{ update.progress }}</p>
+            </div>
+          }
+          @if (update.issues) {
+            <div class="note">
+              <span class="label">Issues</span>
+              <p>{{ update.issues }}</p>
+            </div>
+          }
+          @if (update.nextSteps) {
+            <div class="note">
+              <span class="label">Next steps</span>
+              <p>{{ update.nextSteps }}</p>
+            </div>
+          }
+        </li>
+      }
+    </ol>
+  }
+</main>
+
+@if (showForm()) {
+  @if (goal(); as currentGoal) {
+    <app-goal-update-form [goal]="currentGoal" [statuses]="statuses()" (closed)="onFormClosed($event)" />
+  }
+}

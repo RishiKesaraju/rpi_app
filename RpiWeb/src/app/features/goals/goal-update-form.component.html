@@ -1,0 +1,50 @@
+<div class="backdrop" (click)="cancel()">
+  <form class="sheet" role="dialog" aria-modal="true" aria-label="Add update"
+        (click)="$event.stopPropagation()" (ngSubmit)="save()" #form="ngForm">
+
+    <div class="bar">
+      <button type="button" class="btn btn-ghost" (click)="cancel()">Cancel</button>
+      <h2>Add update</h2>
+      <button type="submit" class="btn btn-primary" [disabled]="isBusy()">Save</button>
+    </div>
+
+    <div class="content">
+      <p class="goal-title">{{ goal().title }}</p>
+
+      @if (errorMessage(); as message) {
+        <div class="error" role="alert">{{ message }}</div>
+      }
+
+      <div class="pair">
+        <label class="field">
+          <span class="label">Progress (%)</span>
+          <input name="percent" [(ngModel)]="percentText" (ngModelChange)="onPercentChanged($event)" inputmode="decimal" placeholder="e.g. 50 or 60" required />
+        </label>
+        <div class="auto-status" [class]="'auto-status tone-' + preview().tone"><strong>Automatically calculated: {{ preview().label }}</strong><small>Expected progress: {{ preview().expected ?? 'N/A' }}% · Actual: {{ progressValue() ?? 'N/A' }}%</small>@if (preview().gap !== null) { <small>Gap: {{ preview().gap }} percentage points</small> }</div>
+      </div>
+      <p class="hint-status">Status and color are calculated automatically using working days, deadline, and this goal's thresholds. No manual status selection.</p>
+
+      <label class="field">
+        <span class="label">Progress notes</span>
+        <textarea name="progress" [(ngModel)]="progress" rows="3"
+                  placeholder="What has been done since the last update? (optional)"></textarea>
+      </label>
+
+      <label class="field">
+        <span class="label">Issues</span>
+        <textarea name="issues" [(ngModel)]="issues" rows="3"
+                  placeholder="Anything blocking or slowing this goal? (optional)"></textarea>
+      </label>
+
+      <label class="field">
+        <span class="label">Next steps</span>
+        <textarea name="nextSteps" [(ngModel)]="nextSteps" rows="3"
+                  placeholder="What happens next? (optional)"></textarea>
+      </label>
+
+      @if (isBusy()) {
+        <div class="busy"><div class="spinner"></div></div>
+      }
+    </div>
+  </form>
+</div>

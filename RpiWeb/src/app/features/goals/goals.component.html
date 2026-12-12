@@ -1,0 +1,167 @@
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      @if (isManager()) {
+        <button type="button" class="hero-pill" aria-label="Back to team" (click)="goToTeam()">
+          <app-icon name="chevron-left" /><span class="label">Team</span>
+        </button>
+      }
+      <div class="hero-who">
+        <h1>{{ userName() }}</h1>
+        @if (subtitle(); as role) {
+          <span class="role">{{ role }}</span>
+        }
+      </div>
+      @if (isViewingEmployee()) {
+        <button type="button" class="hero-pill" aria-label="View team" (click)="viewEmployeeTeam()">
+          <app-icon name="users" /><span class="label">View team</span>
+        </button>
+      }
+      <app-header-actions [initials]="userInitials()" />
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="value">{{ goalCount() }}</span>
+        <span class="caption">Goals</span>
+      </div>
+      <div class="stat">
+        <span class="value">{{ totalWeight() }}</span>
+        <span class="caption">Total weight</span>
+      </div>
+      <div class="stat">
+        <span class="value">{{ attentionCount() }}</span>
+        <span class="caption">Need attention</span>
+      </div>
+    </div>
+  </div>
+  <div class="brand-rule"></div>
+</header>
+
+<main class="list-area">
+  @if (deleteError(); as message) {
+    <div class="banner" role="alert">
+      <strong>Couldn't delete the goal.</strong> {{ message }}
+      <button type="button" class="btn btn-ghost" (click)="deleteError.set(null)">Dismiss</button>
+    </div>
+  }
+
+  @if (actionError(); as message) {
+    <div class="banner" role="alert">
+      <strong>Couldn't save the update.</strong> {{ message }}
+      <button type="button" class="btn btn-ghost" (click)="actionError.set(null)">Dismiss</button>
+    </div>
+  }
+
+  @if (errorMessage(); as message) {
+    <section class="state">
+      <p class="error">{{ message }}</p>
+      <button type="button" class="btn btn-primary" (click)="load()">Try again</button>
+    </section>
+  } @else if (isBusy() && goals().length === 0) {
+    <section class="state"><div class="spinner"></div></section>
+  } @else if (isEmpty()) {
+    <section class="state">
+      <span class="emoji">🎯</span>
+      <h2>No goals yet</h2>
+      <p class="muted">
+        {{ isViewingEmployee() ? 'Click “Add goal” to create their first one.' : 'Click “Add goal” to create your first one.' }}
+      </p>
+    </section>
+  } @else {
+    <ul class="goals">
+      @for (goal of goals(); track goal.goalId) {
+        <li class="goal" [class]="'tone-' + statusInfo(goal).tone">
+          <span class="stripe"></span>
+          <div class="body">
+            <div class="row">
+              <h3>{{ goal.title }}</h3>
+              @if (goal.weight !== null) {
+                <span class="weight">Weight {{ weightLabel(goal.weight) }}</span>
+              }
+            </div>
+
+            @if (goal.description) {
+              <p class="description">{{ goal.description }}</p>
+            }
+
+            @if (goal.expectedResult) {
+              <div class="expected">
+                <span class="label">Expected result</span>
+                <p>{{ goal.expectedResult }}</p>
+              </div>
+            }
+
+            <div class="meta">
+              <span class="due" [class.neutral]="!!goal.currentStatus">{{ dueLabel(goal) }}</span>
+              @if (goal.startDate || goal.targetDate) {
+                <span class="range">{{ dateRangeLabel(goal) }}</span>
+              }
+            </div>
+
+            @if (goal.currentStatus; as status) {
+              <div class="status-row">
+                <span class="status-chip" [class]="'status-chip tone-' + statusInfo(goal).tone">{{ statusInfo(goal).label }}</span>
+                @if (status.percentComplete !== null) {
+                  <span class="percent">{{ percentLabel(status.percentComplete) }} complete</span>
+                }
+                <button type="button" class="updated-link" aria-label="View update history" (click)="openHistory(goal)">
+                  Updated {{ updatedLabel(status.updatedAt) }} ›
+                </button>
+              </div>
+
+              @if (status.percentComplete !== null) {
+                <div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"
+                     [attr.aria-valuenow]="status.percentComplete">
+                  <span [style.width.%]="barWidth(status.percentComplete)"></span>
+                </div>
+              }
+
+            }
+
+            @if (thresholdPanelFor() === goal.goalId) {
+              <section class="status-choices threshold-panel" aria-label="Status threshold explanation">
+                <div class="threshold-head"><strong>{{ statusInfo(goal).label }}</strong><span>{{ hasCustomThresholds(goal) ? 'Custom goal thresholds' : 'Organization defaults' }}</span></div>
+                <p>Actual progress: {{ goal.currentStatus?.percentComplete ?? 0 }}% · Expected: {{ statusInfo(goal).expected === null ? '—' : statusInfo(goal).expected + '%' }}</p>
+                @if (statusInfo(goal).gap !== null) { <p>Gap: {{ statusInfo(goal).gap }} percentage points behind expected pace</p> }
+                <div class="threshold-rule"><i class="green"></i>On Track: within {{ customRules().onTrackMaxBehind }} points behind</div>
+                <div class="threshold-rule"><i class="yellow"></i>At Risk: {{ customRules().onTrackMaxBehind + 1 }}–{{ customRules().atRiskMaxBehind }} points behind</div>
+                <div class="threshold-rule"><i class="red"></i>Behind: more than {{ customRules().atRiskMaxBehind }} points behind</div>
+                <div class="threshold-rule"><i class="blue"></i>Completed: 100%</div><div class="threshold-rule"><i class="gray"></i>Not started: before start date</div><div class="threshold-rule"><i class="red"></i>Overdue: deadline passed, incomplete</div>
+                <div class="goal-threshold-edit"><label>On Track limit <input type="number" min="0" max="100" [ngModel]="customRules().onTrackMaxBehind" (ngModelChange)="changeCustomThreshold('onTrackMaxBehind', $event)" /></label><label>At Risk limit <input type="number" min="0" max="100" [ngModel]="customRules().atRiskMaxBehind" (ngModelChange)="changeCustomThreshold('atRiskMaxBehind', $event)" /></label></div>
+                <div class="panel-actions"><button type="button" (click)="resetGoalThresholds(goal)">Use organization defaults</button><button type="button" class="save-threshold" (click)="saveCustomThresholds(goal)">Save goal thresholds</button></div>
+              </section>
+            }
+
+            <div class="actions">
+              <button type="button" class="btn action status" [attr.aria-expanded]="thresholdPanelFor() === goal.goalId"
+                      (click)="toggleStatusMenu(goal)">{{ thresholdPanelFor() === goal.goalId ? 'Hide status details' : 'Status & thresholds' }}</button>
+              <button type="button" class="btn action update" (click)="openUpdate(goal)">Add update</button>
+              <button type="button" class="btn action edit" (click)="edit(goal)">Edit</button>
+              <button type="button" class="btn action delete" (click)="askDelete(goal)">Delete</button>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</main>
+
+<button type="button" class="btn add" (click)="add()">Add goal &nbsp;→</button>
+
+@if (editing() !== undefined) {
+  <app-goal-form [goal]="editing() ?? null" [employeeUserId]="employeeId()" (closed)="onFormClosed($event)" />
+}
+
+@if (updating(); as goal) {
+  <app-goal-update-form [goal]="goal" [statuses]="statuses()" (closed)="onUpdateClosed($event)" />
+}
+
+@if (pendingDelete(); as goal) {
+  <app-confirm-dialog
+    title="Delete goal"
+    [message]="'Delete “' + goal.title + '”? This can\'t be undone from the app.'"
+    confirmText="Delete"
+    (confirmed)="confirmDelete()"
+    (cancelled)="cancelDelete()" />
+}

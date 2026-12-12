@@ -1,0 +1,61 @@
+<main class="page">
+  <header>
+    <h1>RPI - Valent</h1>
+    <div class="brand-rule rule"></div>
+    <p class="hint">Sign in to continue.</p>
+  </header>
+
+  <form class="signin" (ngSubmit)="signIn()" novalidate>
+    @if (signInError(); as message) {
+      <p class="signin-error" role="alert">{{ message }}</p>
+    }
+
+    <label class="field">
+      <span class="label">Email</span>
+      <input name="email" type="email" autocomplete="username" placeholder="you@company.com" [(ngModel)]="email" />
+    </label>
+
+    <label class="field">
+      <span class="label">Password</span>
+      <input name="password" type="password" autocomplete="current-password" [(ngModel)]="password" />
+    </label>
+
+    <button type="submit" class="btn btn-primary" [disabled]="signInBusy()">
+      {{ signInBusy() ? 'Signing in…' : 'Sign in' }}
+    </button>
+  </form>
+
+  @if (devMode) {
+    <button type="button" class="dev-toggle" [attr.aria-expanded]="showDevPicker()" (click)="toggleDevPicker()">
+      {{ showDevPicker() ? 'Hide development login' : 'Development login (no password)' }}
+    </button>
+
+    @if (showDevPicker()) {
+      @if (errorMessage(); as message) {
+        <section class="state">
+          <p class="error">{{ message }}</p>
+          <button type="button" class="btn btn-primary" (click)="load()">Try again</button>
+        </section>
+      } @else if (isBusy() && users().length === 0) {
+        <section class="state"><div class="spinner"></div></section>
+      } @else {
+        <ul class="users">
+          @for (user of users(); track user.userId) {
+            <li>
+              <button type="button" class="user" (click)="select(user)">
+                <span class="avatar">{{ initialsOf(user) }}</span>
+                <span class="who">
+                  <span class="name">{{ user.fullName }}</span>
+                  <span class="title">{{ user.jobTitle }}</span>
+                </span>
+                <span class="role">{{ roleLabel(user) }}</span>
+              </button>
+            </li>
+          } @empty {
+            <li class="empty">No users found.</li>
+          }
+        </ul>
+      }
+    }
+  }
+</main>

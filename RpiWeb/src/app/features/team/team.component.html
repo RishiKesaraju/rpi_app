@@ -1,0 +1,63 @@
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      @if (managerId() !== null) {
+        <button type="button" class="hero-pill" aria-label="Back to goals" (click)="myGoals()">
+          <app-icon name="chevron-left" /><span class="label">Goals</span>
+        </button>
+      }
+      <div class="hero-who">
+        <h1>{{ userName() }}</h1>
+        <span class="role">{{ managerId() === null ? 'Your team' : 'Direct reports' }}</span>
+      </div>
+      @if (managerId() === null) {
+        <button type="button" class="hero-pill" aria-label="My goals" (click)="myGoals()">
+          <app-icon name="user" /><span class="label">My goals</span>
+        </button>
+      }
+      <app-header-actions [initials]="userInitials()" />
+    </div>
+
+    <div class="stats">
+      <div class="stat"><span class="value">{{ reportCount() }}</span><span class="caption">Direct reports</span></div>
+      <div class="stat"><span class="value">{{ allUnavailable() ? '–' : totalGoals() }}</span><span class="caption">Team goals</span></div>
+      <div class="stat"><span class="value">{{ allUnavailable() ? '–' : attentionTotal() }}</span><span class="caption">Need attention</span></div>
+    </div>
+  </div>
+  <div class="brand-rule"></div>
+</header>
+
+<main class="list-area">
+  @if (errorMessage(); as message) {
+    <section class="state"><p class="error">{{ message }}</p><button type="button" class="btn btn-primary" (click)="load()">Try again</button></section>
+  } @else if (isBusy() && members().length === 0) {
+    <section class="state"><div class="spinner"></div></section>
+  } @else if (isEmpty()) {
+    <section class="state"><span class="emoji">👥</span><h2>No direct reports yet</h2><p class="muted">People who report to you will appear here.</p></section>
+  } @else {
+    <ul class="members">
+      @for (member of members(); track member.employee.userId) {
+        <li>
+          <article class="member" [class]="'member tone-' + member.tone">
+            <span class="stripe"></span>
+            <span class="avatar-sm">{{ initialsOf(member) }}</span>
+            <span class="info">
+              <span class="name">{{ member.employee.fullName }}</span>
+              @if (subtitleOf(member); as subtitle) { <span class="subtitle">{{ subtitle }}</span> }
+            </span>
+            <span class="chips">
+              @if (member.unavailable) { <span class="chip">Goals unavailable</span> }
+              @else if (member.goalCount === null) { <span class="chip">Loading…</span> }
+              @else if (member.goalCount === 0) { <span class="chip">No goals yet</span> }
+              @else { <span class="chip">{{ member.goalCount }} {{ member.goalCount === 1 ? 'goal' : 'goals' }}</span> }
+              @if ((member.attentionCount ?? 0) > 0) { <span class="chip tone-chip">{{ member.attentionCount }} need attention</span> }
+              @else if (member.tone === 'on-track' && member.goalCount !== null) { <span class="chip tone-chip">On track</span> }
+              @if (!member.unavailable) { <button type="button" class="card-action goals-action" (click)="open(member)">View Goals</button> }
+              @if (member.hasTeam) { <button type="button" class="card-action team-action" (click)="openTeam(member)">View Team →</button> }
+            </span>
+          </article>
+        </li>
+      }
+    </ul>
+  }
+</main>

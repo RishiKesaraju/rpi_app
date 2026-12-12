@@ -1,0 +1,34 @@
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-top">
+      <button type="button" class="hero-pill" aria-label="Back" (click)="back()">
+        <app-icon name="chevron-left" /><span class="label">Back</span>
+      </button>
+      <div class="hero-who">
+        <h1>Goal Status &amp; Color Rules</h1>
+        <span class="role">Organization-wide defaults</span>
+      </div>
+      <app-header-actions />
+    </div>
+  </div>
+  <div class="brand-rule"></div>
+</header>
+
+<main class="settings-page">
+  <p class="intro">Configure the organization-wide default thresholds used by RPI to calculate goal status.</p>
+  <section class="card">
+    <h2>Calculation method</h2><div class="method">Working days (Monday–Friday)</div>
+    <p class="hint">Expected progress is calculated from working days elapsed divided by total working days between the goal's start date and deadline.</p>
+  </section>
+  <section class="card">
+    <h2>Default thresholds</h2>
+    <div class="threshold"><span class="dot green"></span><div><strong>On Track</strong><small>Maximum gap behind expected progress</small></div><label><input type="number" min="0" max="100" [(ngModel)]="rules.onTrackMaxBehind" /> percentage points</label></div>
+    <div class="threshold"><span class="dot yellow"></span><div><strong>At Risk</strong><small>Maximum gap before Behind Schedule</small></div><label><input type="number" min="0" max="100" [(ngModel)]="rules.atRiskMaxBehind" /> percentage points</label></div>
+    <div class="threshold"><span class="dot red"></span><div><strong>Behind Schedule</strong><small>Gap larger than At Risk threshold</small></div><span class="readonly">Above {{rules.atRiskMaxBehind}} points</span></div>
+    <h2 class="subhead">Special rules (fixed)</h2><div class="rule"><span class="dot blue"></span><strong>Completed</strong><span>100% progress</span></div><div class="rule"><span class="dot gray"></span><strong>Not Started</strong><span>Before goal start date</span></div><div class="rule"><span class="dot red"></span><strong>Overdue</strong><span>Past deadline and incomplete</span></div>
+    <div class="preview"><strong>Preview</strong><p>At 50% expected progress: Green is within {{rules.onTrackMaxBehind}} points behind ({{50-rules.onTrackMaxBehind}}% or higher); Yellow is {{rules.onTrackMaxBehind+1}}–{{rules.atRiskMaxBehind}} points behind; Red is more than {{rules.atRiskMaxBehind}} points behind.</p></div>
+    @if (error()) { <div class="error">{{error()}}</div> } @if (saved()) { <div class="success">Saved. New calculations use these organization defaults. Individual goals may override them.</div> }
+    <div class="actions"><button class="secondary" type="button" (click)="reset()">Reset defaults</button><button class="primary" type="button" (click)="save()">Save settings</button></div>
+  </section>
+  <p class="storage-note">Prototype storage note: these settings are saved in this browser's local storage. They are not yet shared across devices/users or stored in the server database.</p>
+</main>

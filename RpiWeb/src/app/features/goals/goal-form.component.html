@@ -1,0 +1,83 @@
+<div class="backdrop" (click)="cancel()">
+  <form class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="pageTitle()"
+        (click)="$event.stopPropagation()" (ngSubmit)="save()" #form="ngForm">
+
+    <div class="bar">
+      <button type="button" class="btn btn-ghost" (click)="cancel()">Cancel</button>
+      <h2>{{ pageTitle() }}</h2>
+      <button type="submit" class="btn btn-primary" [disabled]="isBusy()">Save</button>
+    </div>
+
+    <div class="content">
+      @if (errorMessage(); as message) {
+        <div class="error" role="alert">{{ message }}</div>
+      }
+
+      <label class="field">
+        <span class="label">Title</span>
+        <input name="title" [(ngModel)]="title" maxlength="250" placeholder="What do you want to achieve?" autofocus />
+      </label>
+
+      <label class="field">
+        <span class="label">Description</span>
+        <textarea name="description" [(ngModel)]="description" rows="3" placeholder="Add some context (optional)"></textarea>
+      </label>
+
+      <label class="field">
+        <span class="label">Expected result</span>
+        <textarea name="expectedResult" [(ngModel)]="expectedResult" rows="2"
+                  placeholder="What does success look like? (optional)"></textarea>
+      </label>
+
+      <div class="dates">
+        <div class="field">
+          <span class="label">Start date</span>
+          <div class="box">
+            <label class="toggle">
+              <span>Set a start date</span>
+              <input type="checkbox" name="hasStartDate" [(ngModel)]="hasStartDate" />
+            </label>
+            @if (hasStartDate) {
+              <input type="date" name="startDate" [(ngModel)]="startDate" />
+            }
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label">Target date</span>
+          <div class="box">
+            <label class="toggle">
+              <span>Set a target date</span>
+              <input type="checkbox" name="hasTargetDate" [(ngModel)]="hasTargetDate" />
+            </label>
+            @if (hasTargetDate) {
+              <input type="date" name="targetDate" [(ngModel)]="targetDate" />
+            }
+          </div>
+        </div>
+      </div>
+
+      <label class="field">
+        <span class="label">Weight (%)</span>
+        <input name="weight" [(ngModel)]="weightText" inputmode="decimal"
+               placeholder="How important is this goal? e.g. 25 (optional)" />
+      </label>
+
+      @if (!isEdit()) {
+        <label class="field">
+          <span class="label">Fiscal year</span>
+          <select name="fiscalYear" [(ngModel)]="fiscalYearId">
+            <option [ngValue]="null" disabled>Choose a fiscal year</option>
+            @for (year of fiscalYears(); track year.fiscalYearId) {
+              <option [ngValue]="year.fiscalYearId">{{ year.name }}</option>
+            }
+          </select>
+        </label>
+      }
+
+      @if (isBusy()) {
+        <div class="busy"><div class="spinner"></div></div>
+      }
+    </div>
+  </form>
+</div>

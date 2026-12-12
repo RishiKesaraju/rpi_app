@@ -1,0 +1,259 @@
+@font-face {
+  font-family: 'Plex';
+  src: url('/fonts/IBMPlexSans-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plex';
+  src: url('/fonts/IBMPlexSans-Medium.ttf') format('truetype');
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+:root {
+  --primary: #008457;
+  --primary-soft: rgba(0, 132, 87, 0.12);
+  --tertiary: #165073;
+  --danger: #bb3f3a;
+  --good: #1d7345;
+  --warning: #c77700;
+  --neutral: #7a7f8c;
+
+  --page-bg: #f0ede2;
+  --card-bg: #ffffff;
+  --card-border: #e1e1e1;
+  --field-border: #ddd8c8;
+  --rule: #e8e4d6;
+  --text: #212121;
+  --text-muted: #5a5f6e;
+  --text-faint: #8a8fa0;
+  --accent-text: #008457;
+  --button-bg: #000000;
+  --button-text: #ffffff;
+  --shadow: rgba(0, 0, 0, 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page-bg: #0f1412;
+    --card-bg: #18201c;
+    --card-border: #404040;
+    --field-border: #2a3631;
+    --rule: #2a3631;
+    --text: #f2f2f2;
+    --text-muted: #b4b8c6;
+    --text-faint: #8a8fa0;
+    --accent-text: #4fd1a5;
+    --primary-soft: rgba(79, 209, 165, 0.14);
+    --good: #4cc38a;
+    --warning: #f0a63a;
+    --danger: #f0716b;
+    --button-bg: #ffffff;
+    --button-text: #000000;
+    --shadow: rgba(0, 0, 0, 0.5);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: 'Plex', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.brand-rule {
+  height: 4px;
+  background: linear-gradient(90deg, #259b6f, #1b88cb);
+}
+
+.btn {
+  border: 0;
+  border-radius: 2px;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: opacity 0.15s ease;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.btn-primary {
+  background: var(--button-bg);
+  color: var(--button-text);
+  height: 40px;
+  padding: 0 22px;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  height: 40px;
+  padding: 0 14px;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--primary-soft);
+  border-top-color: var(--primary);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Page header bar (shared by Goals, Team, Updates and Settings) ---------- */
+.hero-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  h1 {
+    font-size: 26px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}
+
+.hero-who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+
+  .role {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.8);
+  }
+}
+
+/* Labeled button (Back, Team, My goals...): same height as the icon buttons. */
+.hero-pill,
+.hero-icon-btn {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.26);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.hero-pill {
+  gap: 6px;
+  padding: 0 14px 0 10px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  --icon-size: 18px;
+}
+
+/* Icon-only button (Settings, Sign out): 40x40 with a 22px icon. */
+.hero-icon-btn {
+  flex: 0 0 40px;
+  width: 40px;
+  padding: 0;
+  --icon-size: 22px;
+
+  &.active {
+    background: rgba(255, 255, 255, 0.32);
+    border-color: rgba(255, 255, 255, 0.6);
+  }
+}
+
+.hero-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  color: #008457;
+  font-weight: 500;
+}
+
+@media (max-width: 560px) {
+  /* Narrow screens: buttons keep their icons, the title moves to its own line. */
+  .hero-pill .label {
+    display: none;
+  }
+
+  .hero-pill {
+    padding: 0;
+    width: 40px;
+  }
+
+  .hero-top {
+    justify-content: flex-end;
+  }
+
+  .hero-who {
+    order: 10;
+    flex-basis: 100%;
+  }
+
+  .hero-top h1 {
+    font-size: 22px;
+  }
+}

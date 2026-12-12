@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Rpi.Api/Rpi.Api.csproj" />
+  <Project Path="Rpi.Data/Rpi.Data.csproj" />
+  <Project Path="Rpi.Entities/Rpi.Entities.csproj" />
+  <Project Path="Rpi.Services/Rpi.Services.csproj" />
+</Solution>

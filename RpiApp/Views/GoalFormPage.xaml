@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:RpiApp.Models"
+             xmlns:vm="clr-namespace:RpiApp.ViewModels"
+             x:Class="RpiApp.Views.GoalFormPage"
+             x:DataType="vm:GoalFormViewModel"
+             Title="{Binding PageTitle}"
+             BackgroundColor="{AppThemeBinding Light=#F0EDE2, Dark=#0F1412}">
+
+    <ContentPage.Resources>
+        <Color x:Key="Danger">#BB3F3A</Color>
+
+        <Style x:Key="FieldLabel" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontFamily" Value="PlexMedium" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#5A5F6E, Dark=#B4B8C6}" />
+            <Setter Property="Margin" Value="4,0,0,6" />
+        </Style>
+        <Style x:Key="Field" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 4" />
+            <Setter Property="StrokeThickness" Value="1" />
+            <Setter Property="Stroke" Value="{AppThemeBinding Light=#DDD8C8, Dark=#2A3631}" />
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#18201C}" />
+            <Setter Property="Padding" Value="14,2" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Title bar -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Padding="12,16,12,12"
+              BackgroundColor="{AppThemeBinding Light=White, Dark=#18201C}">
+            <Button Grid.Column="0" Text="CANCEL" FontSize="12" CharacterSpacing="1" Command="{Binding CancelCommand}" BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light=#5A5F6E, Dark=#B4B8C6}" />
+            <Label Grid.Column="1" Text="{Binding PageTitle}" FontFamily="PlexMedium" FontSize="18"
+                   HorizontalOptions="Center" VerticalOptions="Center" />
+            <Button Grid.Column="2" Text="SAVE" Command="{Binding SaveCommand}" CornerRadius="2" Padding="22,0" HeightRequest="40"
+                    BackgroundColor="{AppThemeBinding Light=#000000, Dark=#FFFFFF}"
+                    TextColor="{AppThemeBinding Light=#FFFFFF, Dark=#000000}"
+                    FontFamily="PlexMedium" FontSize="12" CharacterSpacing="1" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,20,20,40" Spacing="18" MaximumWidthRequest="640">
+
+                <Border IsVisible="{Binding HasError}" StrokeShape="RoundRectangle 4" StrokeThickness="0"
+                        BackgroundColor="#24BB3F3A" Padding="14,10">
+                    <Label Text="{Binding ErrorMessage}" TextColor="{StaticResource Danger}" FontSize="14" />
+                </Border>
+
+                <VerticalStackLayout>
+                    <Label Text="TITLE" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource Field}">
+                        <Entry Text="{Binding Title}" Placeholder="What do you want to achieve?" MaxLength="250"
+                               BackgroundColor="Transparent" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout>
+                    <Label Text="DESCRIPTION" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource Field}">
+                        <Editor Text="{Binding Description}" Placeholder="Add some context (optional)"
+                                AutoSize="TextChanges" MinimumHeightRequest="90" BackgroundColor="Transparent" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout>
+                    <Label Text="EXPECTED RESULT" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource Field}">
+                        <Editor Text="{Binding ExpectedResult}" Placeholder="What does success look like? (optional)"
+                                AutoSize="TextChanges" MinimumHeightRequest="70" BackgroundColor="Transparent" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                    <VerticalStackLayout Grid.Column="0">
+                        <Label Text="START DATE" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource Field}">
+                            <VerticalStackLayout Spacing="0">
+                                <Grid ColumnDefinitions="*,Auto" Padding="0,8,0,0">
+                                    <Label Grid.Column="0" Text="Set a start date" VerticalOptions="Center" FontSize="14" />
+                                    <Switch Grid.Column="1" IsToggled="{Binding HasStartDate}" OnColor="#008457" />
+                                </Grid>
+                                <DatePicker Date="{Binding StartDate}" IsVisible="{Binding HasStartDate}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1">
+                        <Label Text="TARGET DATE" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource Field}">
+                            <VerticalStackLayout Spacing="0">
+                                <Grid ColumnDefinitions="*,Auto" Padding="0,8,0,0">
+                                    <Label Grid.Column="0" Text="Set a target date" VerticalOptions="Center" FontSize="14" />
+                                    <Switch Grid.Column="1" IsToggled="{Binding HasTargetDate}" OnColor="#008457" />
+                                </Grid>
+                                <DatePicker Date="{Binding TargetDate}" IsVisible="{Binding HasTargetDate}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <VerticalStackLayout>
+                    <Label Text="WEIGHT (%)" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource Field}">
+                        <Entry Text="{Binding WeightText}" Placeholder="How important is this goal? e.g. 25 (optional)"
+                               Keyboard="Numeric" BackgroundColor="Transparent" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding IsCreate}">
+                    <Label Text="FISCAL YEAR" Style="{StaticResource FieldLabel}" />
+                    <Border Style="{StaticResource Field}">
+                        <Picker ItemsSource="{Binding FiscalYears}" SelectedItem="{Binding SelectedFiscalYear}"
+                                ItemDisplayBinding="{Binding Name, x:DataType=models:FiscalYearItem}"
+                                Title="Choose a fiscal year" BackgroundColor="Transparent" />
+                    </Border>
+                </VerticalStackLayout>
+
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="#008457" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

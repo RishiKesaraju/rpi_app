@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:RpiApp.Models"
+             xmlns:vm="clr-namespace:RpiApp.ViewModels"
+             xmlns:converters="clr-namespace:RpiApp.Converters"
+                          x:Class="RpiApp.Views.GoalsPage"
+             x:DataType="vm:GoalsViewModel"
+             Title="Goals"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="#008457">
+
+    <ContentPage.Resources>
+        <converters:DueToneColorConverter x:Key="DueToneColor" />
+        <Color x:Key="Danger">#BB3F3A</Color>
+
+        <Style x:Key="StatCard" TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 4" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="BackgroundColor" Value="#26FFFFFF" />
+            <Setter Property="Padding" Value="16,12" />
+        </Style>
+        <Style x:Key="StatValue" TargetType="Label">
+            <Setter Property="TextColor" Value="White" />
+            <Setter Property="FontFamily" Value="PlexMedium" />
+            <Setter Property="FontSize" Value="26" />
+        </Style>
+        <Style x:Key="StatCaption" TargetType="Label">
+            <Setter Property="TextColor" Value="#CCFFFFFF" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style x:Key="CardAction" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontFamily" Value="PlexMedium" />
+            <Setter Property="Padding" Value="14,6" />
+            <Setter Property="HeightRequest" Value="36" />
+            <Setter Property="CornerRadius" Value="2" />
+            <Setter Property="TextTransform" Value="Uppercase" />
+            <Setter Property="CharacterSpacing" Value="1" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Header -->
+        <Grid Grid.Row="0">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#008457" Offset="0.0" />
+                    <GradientStop Color="#165073" Offset="1.0" />
+                </LinearGradientBrush>
+            </Grid.Background>
+
+            <VerticalStackLayout MaximumWidthRequest="820" Padding="24,48,24,28" Spacing="22">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                        <Label Text="{Binding UserName}" TextColor="White" FontFamily="PlexMedium" FontSize="26" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Sign out" Command="{Binding SignOutCommand}"
+                            BackgroundColor="#D5D8DC" TextColor="#1E2A32" FontSize="12" CornerRadius="2" TextTransform="Uppercase" CharacterSpacing="1"
+                            HeightRequest="36" Padding="16,0" VerticalOptions="Center" />
+                    <Border Grid.Column="2" WidthRequest="48" HeightRequest="48" StrokeShape="RoundRectangle 24"
+                            StrokeThickness="0" BackgroundColor="White" VerticalOptions="Center">
+                        <Label Text="{Binding UserInitials}" TextColor="#008457" FontFamily="PlexMedium"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                    <Border Grid.Column="0" Style="{StaticResource StatCard}">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding GoalCount}" Style="{StaticResource StatValue}" />
+                            <Label Text="Goals" Style="{StaticResource StatCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource StatCard}">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding TotalWeight}" Style="{StaticResource StatValue}" />
+                            <Label Text="Total weight" Style="{StaticResource StatCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource StatCard}">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding AttentionCount}" Style="{StaticResource StatValue}" />
+                            <Label Text="Need attention" Style="{StaticResource StatCaption}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+            </VerticalStackLayout>
+
+            <!-- Valent brand rule -->
+            <BoxView VerticalOptions="End" HeightRequest="4">
+                <BoxView.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#259B6F" Offset="0.0" />
+                        <GradientStop Color="#1B88CB" Offset="1.0" />
+                    </LinearGradientBrush>
+                </BoxView.Background>
+            </BoxView>
+        </Grid>
+
+        <!-- Goals list -->
+        <Grid Grid.Row="1" Margin="0,0,0,-40" BackgroundColor="{AppThemeBinding Light=#F0EDE2, Dark=#0F1412}">
+            <RefreshView Command="{Binding LoadCommand}" IsRefreshing="{Binding IsBusy, Mode=OneWay}"
+                         MaximumWidthRequest="820" BackgroundColor="Transparent">
+                <CollectionView ItemsSource="{Binding Goals}" SelectionMode="None" BackgroundColor="Transparent">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Vertical" ItemSpacing="14" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.Header>
+                        <ContentView HeightRequest="20" />
+                    </CollectionView.Header>
+                    <CollectionView.Footer>
+                        <ContentView HeightRequest="150" />
+                    </CollectionView.Footer>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:GoalItem">
+                            <Border Margin="20,0" StrokeShape="RoundRectangle 6" StrokeThickness="0"
+                                    BackgroundColor="{AppThemeBinding Light=White, Dark=#18201C}">
+                                <Border.Shadow>
+                                    <Shadow Brush="Black" Opacity="0.10" Radius="14" Offset="0,5" />
+                                </Border.Shadow>
+
+                                <Grid ColumnDefinitions="6,*">
+                                    <BoxView Grid.Column="0"
+                                             Color="{Binding DueTone, Converter={StaticResource DueToneColor}}" />
+
+                                    <VerticalStackLayout Grid.Column="1" Padding="18,16,14,10" Spacing="10">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                            <Label Grid.Column="0" Text="{Binding Title}" FontFamily="PlexMedium"
+                                                   FontSize="19" LineBreakMode="TailTruncation" MaxLines="2" />
+                                            <Border Grid.Column="1" IsVisible="{Binding HasWeight}" Padding="10,4"
+                                                    StrokeShape="RoundRectangle 3" StrokeThickness="0"
+                                                    BackgroundColor="#1F008457" VerticalOptions="Start">
+                                                <Label Text="{Binding WeightLabel}" TextColor="{AppThemeBinding Light=#008457, Dark=#4FD1A5}"
+                                                       FontFamily="PlexMedium" FontSize="13" />
+                                            </Border>
+                                        </Grid>
+
+                                        <Label Text="{Binding Description}" IsVisible="{Binding HasDescription}"
+                                               FontSize="14" MaxLines="3" LineBreakMode="TailTruncation"
+                                               TextColor="{AppThemeBinding Light=#5A5F6E, Dark=#B4B8C6}" />
+
+                                        <VerticalStackLayout IsVisible="{Binding HasExpectedResult}" Spacing="2">
+                                            <Label Text="EXPECTED RESULT" FontSize="11" CharacterSpacing="1"
+                                                   TextColor="{AppThemeBinding Light=#8A8FA0, Dark=#8A8FA0}" />
+                                            <Label Text="{Binding ExpectedResult}" FontSize="14" MaxLines="2"
+                                                   LineBreakMode="TailTruncation" />
+                                        </VerticalStackLayout>
+
+                                        <FlexLayout Wrap="Wrap" AlignItems="Center" JustifyContent="Start">
+                                            <Border Padding="10,5" Margin="0,0,10,6" StrokeShape="RoundRectangle 3" StrokeThickness="0"
+                                                    BackgroundColor="{Binding DueTone, Converter={StaticResource DueToneColor}, ConverterParameter=bg}">
+                                                <Label Text="{Binding DueLabel}" FontSize="12" FontFamily="PlexMedium"
+                                                       TextColor="{Binding DueTone, Converter={StaticResource DueToneColor}}" />
+                                            </Border>
+                                            <Label Text="{Binding DateRangeLabel}" IsVisible="{Binding HasDates}" FontSize="12"
+                                                   VerticalOptions="Center" Margin="0,0,0,6"
+                                                   TextColor="{AppThemeBinding Light=#8A8FA0, Dark=#8A8FA0}" />
+                                        </FlexLayout>
+
+                                        <BoxView HeightRequest="1" Color="{AppThemeBinding Light=#E8E4D6, Dark=#2A3631}" />
+
+                                        <HorizontalStackLayout HorizontalOptions="End" Spacing="4">
+                                            <Button Text="Edit" Style="{StaticResource CardAction}"
+                                                    TextColor="{AppThemeBinding Light=#008457, Dark=#4FD1A5}"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GoalsViewModel}}, Path=EditCommand, x:DataType=vm:GoalsViewModel}"
+                                                    CommandParameter="{Binding .}" />
+                                            <Button Text="Delete" Style="{StaticResource CardAction}"
+                                                    TextColor="{StaticResource Danger}"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GoalsViewModel}}, Path=DeleteCommand, x:DataType=vm:GoalsViewModel}"
+                                                    CommandParameter="{Binding .}" />
+                                        </HorizontalStackLayout>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+
+            <!-- Empty state -->
+            <VerticalStackLayout IsVisible="{Binding IsEmpty}" VerticalOptions="Center" HorizontalOptions="Center"
+                                 Spacing="10" Padding="32" InputTransparent="True">
+                <Label Text="🎯" FontSize="56" HorizontalOptions="Center" />
+                <Label Text="No goals yet" FontFamily="PlexMedium" FontSize="22" HorizontalOptions="Center" />
+                <Label Text="Tap “Add goal” to create your first one." HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light=#5A5F6E, Dark=#B4B8C6}" />
+            </VerticalStackLayout>
+
+            <!-- Error state -->
+            <VerticalStackLayout IsVisible="{Binding HasError}" VerticalOptions="Center" HorizontalOptions="Center"
+                                 Spacing="14" Padding="32">
+                <Label Text="{Binding ErrorMessage}" HorizontalTextAlignment="Center" TextColor="{StaticResource Danger}" />
+                <Button Text="Try again" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <!-- Add button -->
+            <Button Text="ADD GOAL   →" Command="{Binding AddCommand}"
+                    HorizontalOptions="End" VerticalOptions="End" Margin="28,0,28,72"
+                    HeightRequest="56" CornerRadius="2" Padding="28,0" CharacterSpacing="1.5"
+                    BackgroundColor="{AppThemeBinding Light=#000000, Dark=#FFFFFF}"
+                    TextColor="{AppThemeBinding Light=#FFFFFF, Dark=#000000}" FontFamily="PlexMedium" FontSize="14">
+                <Button.Shadow>
+                    <Shadow Brush="Black" Opacity="0.30" Radius="14" Offset="0,6" />
+                </Button.Shadow>
+            </Button>
+        </Grid>
+    </Grid>
+</ContentPage>
