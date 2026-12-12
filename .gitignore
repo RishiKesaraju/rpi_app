@@ -1,5 +1,8 @@
 bin/
 obj/
+node_modules/
+.angular/
+.DS_Store
 *.db3
 *.db
 *.sqlite
