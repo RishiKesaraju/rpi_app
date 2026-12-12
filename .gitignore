@@ -1,9 +1,5 @@
-node_modules/
-.angular/
-dist/
 bin/
 obj/
-.vs/
-.DS_Store
-__MACOSX/
-*.user
+*.db3
+*.db
+*.sqlite
